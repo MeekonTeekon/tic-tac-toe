@@ -1,0 +1,264 @@
+/* =====================================================
+   SPEC STEP 1 — Foundation & Palette
+   ===================================================== */
+
+/* Import the Orbitron font from Google Fonts.
+   Orbitron is a geometric, futuristic typeface — perfect for the neon arcade look.
+   The @import rule must come first, before any other CSS. */
+@import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@700&display=swap');
+
+/* :root is a special selector that targets the top of the document.
+   Defining variables here makes them available everywhere in the stylesheet.
+   Think of this as a "settings panel" — change a value here and it updates
+   every place that references it. */
+:root {
+  --bg:           #0a0e1a; /* deep navy — the page background */
+  --grid-glow:    #7ecfff; /* muted white-blue — the neon grid lines */
+  --cyan:         #00eeff; /* X piece colour */
+  --cyan-glow:    #00eeffaa; /* X glow, semi-transparent for layered shadows */
+  --magenta:      #ff00cc; /* O piece colour */
+  --magenta-glow: #ff00ccaa; /* O glow, semi-transparent */
+  --text:         #e8f4ff; /* off-white — readable on the dark background */
+}
+
+/* Apply the deep navy background and Orbitron font to the entire page.
+   Every element inherits font-family from body unless it overrides it. */
+body {
+  background-color: var(--bg);
+  font-family: 'Orbitron', sans-serif; /* fallback to any sans-serif if font fails to load */
+  color: var(--text);
+}
+
+/* =====================================================
+   SPEC STEP 2 — Board & Grid
+   ===================================================== */
+
+/* Centre everything on the page vertically and horizontally.
+   flex-direction: column stacks status → grid → button top-to-bottom.
+   gap adds breathing room between those three elements.
+   margin: 0 removes the browser's default body margin. */
+body {
+  min-height: 100vh;   /* at least as tall as the viewport */
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;    /* centre horizontally */
+  justify-content: center; /* centre vertically */
+  gap: 2rem;              /* space between status line, board, and button */
+}
+
+/* 3×3 grid layout.
+   Each column (and row, via cell height) is 130 px — enough room for the marks. */
+.grid {
+  display: grid;
+  grid-template-columns: repeat(3, 130px);
+}
+
+/* Each cell is a 130×130 square.
+   Only the INNER borders are drawn (right + bottom on each cell);
+   outer-edge borders are removed below with nth-child selectors.
+   border-color: var(--grid-glow) gives the neon blue-white line colour.
+   box-shadow adds a soft halo around the cell edges for the glow effect. */
+.cell {
+  width: 130px;
+  height: 130px;
+  border-right:  1px solid var(--grid-glow);
+  border-bottom: 1px solid var(--grid-glow);
+  box-shadow: 0 0 8px rgba(126, 207, 255, 0.15); /* ambient neon glow */
+
+  /* Centre the X or O text inside the cell */
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  /* Show a pointer so players know the cells are clickable */
+  cursor: pointer;
+
+  /* Font size for the marks — will be coloured in Step 3 */
+  font-size: 3.5rem;
+  font-family: 'Orbitron', sans-serif;
+}
+
+/* Remove the right border from cells in the last column (positions 3, 6, 9).
+   nth-child(3n) means "every 3rd element": 3, 6, 9. */
+.cell:nth-child(3n) {
+  border-right: none;
+}
+
+/* Remove the bottom border from cells in the last row (positions 7, 8, 9).
+   nth-child(n+7) means "7th element onwards": 7, 8, 9. */
+.cell:nth-child(n+7) {
+  border-bottom: none;
+}
+
+/* Hover hint for EMPTY cells only.
+   CSS :empty matches an element with no children — once JS writes 'X' or 'O'
+   into the cell, it gains a text node and :empty no longer matches it,
+   so this highlight disappears automatically for filled cells. */
+.cell:empty:hover {
+  background-color: rgba(126, 207, 255, 0.06); /* very faint blue wash */
+  filter: brightness(1.35);                     /* subtle brightness lift */
+}
+
+/* =====================================================
+   SPEC STEP 3 — Pieces, Status & Button
+   ===================================================== */
+
+/* ── Mark colours ──────────────────────────────────────
+   JS adds .mark-x or .mark-o to the cell when a player clicks.
+   text-shadow layering: the first value is a tight inner glow (sharp edge),
+   the second is a wide spread (the halo). Together they sell the neon effect. */
+.mark-x {
+  color: var(--cyan);
+  text-shadow:
+    0 0 8px  var(--cyan),      /* tight inner glow */
+    0 0 28px var(--cyan-glow); /* wide halo */
+}
+
+.mark-o {
+  color: var(--magenta);
+  text-shadow:
+    0 0 8px  var(--magenta),      /* tight inner glow */
+    0 0 28px var(--magenta-glow); /* wide halo */
+}
+
+/* ── Turn indicator ────────────────────────────────────
+   JS adds .turn-x or .turn-o to the #status paragraph.
+   These replace the old pastel background tints with glowing text. */
+.turn-x {
+  color: var(--cyan);
+  text-shadow: 0 0 12px var(--cyan-glow);
+}
+
+.turn-o {
+  color: var(--magenta);
+  text-shadow: 0 0 12px var(--magenta-glow);
+}
+
+/* ── Winning cells ─────────────────────────────────────
+   JS adds .winner to each of the three cells that formed the winning line.
+   currentColor inherits from .mark-x or .mark-o so the glow is always the
+   right colour without needing separate .winner.mark-x rules.
+   Step 4 will add a looping pulse animation on top of this static glow. */
+.winner {
+  text-shadow:
+    0 0 14px currentColor,  /* tight inner glow, stronger than normal */
+    0 0 50px currentColor;  /* wide bright halo */
+}
+
+/* ── Status paragraph ──────────────────────────────────
+   #status already inherits Orbitron from body, but we lock it in and
+   size it up here. letter-spacing gives the futuristic spaced-out look. */
+#status {
+  font-family: 'Orbitron', sans-serif;
+  font-size: 1.1rem;
+  letter-spacing: 0.06em;
+  color: var(--text); /* default before JS adds a turn class */
+  text-align: center;
+}
+
+/* ── Restart button ────────────────────────────────────
+   The button gets a transparent body so the dark page shows through,
+   a neon cyan border, and a matching glow via box-shadow.
+   transition smooths the hover state change. */
+#restart {
+  background: transparent;
+  border: 1px solid var(--cyan);
+  color: var(--cyan);
+  font-family: 'Orbitron', sans-serif;
+  font-size: 0.8rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;  /* all-caps for the arcade look */
+  padding: 0.65rem 1.8rem;
+  cursor: pointer;
+  box-shadow: 0 0 10px var(--cyan-glow); /* resting glow */
+  transition: transform 0.2s ease, box-shadow 0.2s ease; /* smooth hover */
+}
+
+/* Scale up slightly and brighten the glow on hover. */
+#restart:hover {
+  transform: scale(1.05);
+  box-shadow: 0 0 20px var(--cyan), 0 0 45px var(--cyan-glow);
+}
+
+/* =====================================================
+   SPEC STEP 4 — Animations
+   ===================================================== */
+
+/* ── Keyframe definitions ──────────────────────────────
+   @keyframes blocks describe HOW an animation moves.
+   The selectors below describe WHERE and WHEN each one fires. */
+
+/* 1. fadeIn — the board slides gently in on page load.
+   opacity goes from invisible to fully visible.
+   transform: scale moves from slightly shrunken (0.96) to normal (1),
+   giving the feeling of the board "materialising" into view. */
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+/* 2. popIn — plays when a mark first appears in a cell.
+   Starts small and nearly transparent, snaps to full size quickly.
+   The sub-200 ms duration keeps it snappy rather than sluggish. */
+@keyframes popIn {
+  from {
+    transform: scale(0.5);
+    opacity: 0.3;
+  }
+  to {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+
+/* 3. winPulse — loops on the three winning cells.
+   Alternates between a strong glow (from) and a dimmed glow (to).
+   currentColor picks up whatever cyan or magenta .mark-x/.mark-o set,
+   so this single animation works for both players. */
+@keyframes winPulse {
+  from {
+    text-shadow:
+      0 0 14px currentColor,
+      0 0 55px currentColor; /* bright */
+  }
+  to {
+    text-shadow:
+      0 0 4px currentColor,
+      0 0 14px currentColor; /* dim */
+  }
+}
+
+/* ── Wire animations to selectors ──────────────────────
+
+   4. Board fade-in — fires once when the page loads.
+   'both' means the animation's start state applies immediately
+   (before the 400 ms runs), preventing a flash of full-opacity grid. */
+.grid {
+  animation: fadeIn 400ms ease-out both;
+}
+
+/* 5. Mark pop — fires the moment JS adds .mark-x or .mark-o to a cell.
+   CSS treats a newly added class as a fresh element for animation purposes,
+   so the pop triggers on every move automatically. */
+.mark-x,
+.mark-o {
+  animation: popIn 180ms ease-out both;
+}
+
+/* 6. Win pulse — JS adds .winner to the three cells on the winning line.
+   'infinite alternate' means: play forward, then backward, then forward…
+   endlessly. alternate avoids the hard jump you'd get looping from end
+   back to start.
+   Because .winner is declared AFTER .mark-x/.mark-o in this file, its
+   animation property wins for winning cells (same CSS specificity,
+   later rule takes precedence), so winPulse replaces popIn on those cells. */
+.winner {
+  animation: winPulse 900ms ease-in-out infinite alternate;
+}
