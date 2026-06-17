@@ -146,6 +146,51 @@ body {
     0 0 50px currentColor;  /* wide bright halo */
 }
 
+/* ── Scoreboard ────────────────────────────────────────
+   Two side-by-side blocks, one for each player.
+   The outer flex row centres them with a gap between. */
+#scoreboard {
+  display: flex;
+  gap: 4rem;                      /* space between the X block and O block */
+  font-family: 'Orbitron', sans-serif;
+  letter-spacing: 0.08em;
+}
+
+/* Each block stacks the player letter above the number. */
+.score-block {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.25rem;
+}
+
+/* The player label (X / O) is smaller and slightly dim. */
+.score-player {
+  font-size: 0.85rem;
+  opacity: 0.75;
+}
+
+/* The win count is large and prominent. */
+.score-number {
+  font-size: 2.2rem;
+}
+
+/* X block: cyan text and neon glow matching the X mark colour. */
+#score-x {
+  color: var(--cyan);
+  text-shadow:
+    0 0 8px  var(--cyan),
+    0 0 25px var(--cyan-glow);
+}
+
+/* O block: magenta text and neon glow matching the O mark colour. */
+#score-o {
+  color: var(--magenta);
+  text-shadow:
+    0 0 8px  var(--magenta),
+    0 0 25px var(--magenta-glow);
+}
+
 /* ── Status paragraph ──────────────────────────────────
    #status already inherits Orbitron from body, but we lock it in and
    size it up here. letter-spacing gives the futuristic spaced-out look. */

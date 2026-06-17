@@ -65,6 +65,15 @@ if (typeof document !== 'undefined') {
   const cells = document.querySelectorAll('.cell');   // all 9 cell divs
   const statusEl = document.getElementById('status'); // the status paragraph
 
+  // Scoreboard elements — the spans whose text content shows the win count
+  const winsXEl = document.getElementById('wins-x');
+  const winsOEl = document.getElementById('wins-o');
+
+  // Win counters — these are declared outside restart() so they survive
+  // across games. Restart only resets the board, not the scores.
+  let winsX = 0;
+  let winsO = 0;
+
   // Track whose turn it is and whether the game is still going
   let currentPlayer = 'X';
   let gameOver = false;
@@ -95,6 +104,14 @@ if (typeof document !== 'undefined') {
       // Highlight the three winning cells
       const combo = getWinningCombo(board, currentPlayer);
       combo.forEach(i => cells[i].classList.add('winner'));
+      // Increment the winner's score and update the scoreboard display
+      if (currentPlayer === 'X') {
+        winsX++;
+        winsXEl.textContent = winsX;
+      } else {
+        winsO++;
+        winsOEl.textContent = winsO;
+      }
     } else if (checkDraw(board)) {
       statusEl.textContent = "It's a draw!";
       gameOver = true;

@@ -10,6 +10,20 @@
 </head>
 <body>
 
+  <!-- Scoreboard: shows cumulative wins per player across multiple games.
+       JS updates the numbers inside wins-x and wins-o after each win.
+       The scores are never cleared by the restart button — only a page reload resets them. -->
+  <div id="scoreboard">
+    <div class="score-block" id="score-x">
+      <span class="score-player">X</span>
+      <span class="score-number" id="wins-x">0</span>
+    </div>
+    <div class="score-block" id="score-o">
+      <span class="score-player">O</span>
+      <span class="score-number" id="wins-o">0</span>
+    </div>
+  </div>
+
   <!-- Status line: updated by JS to show whose turn it is, or the result -->
   <p id="status">Player X's turn</p>
 
