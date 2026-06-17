@@ -6,8 +6,8 @@ This project is a Node.js workspace that will create a simple tic-tac-toe game i
 When I say "next":
 1. Read SPEC.md and find the next unchecked item (- [ ]).
 2. Implement it.
-3. Commit the changes with a descriptive git message.
-4. Ask me ONE question about what just changed.
+3. Stage all changes and commit to git with a descriptive, verbose commit message.
+4. Ask me ONE short question about what just changed to verify understanding, then add a brief 2-3 sentence section to README.md explaining the feature.
 5. STOP and wait for my next instruction.
 
 IMPORTANT: Only do ONE checklist item per "next" command. Do not continue to the next item automatically.
